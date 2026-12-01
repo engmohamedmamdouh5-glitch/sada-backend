@@ -8,6 +8,12 @@ const HOSTS = {
 };
 const FN_INDEX = { voicetut: 2, kokoro: 0, nabra: 0 };
 const ALLOWED_ORIGINS = ["https://engmohamedmamdouh5-glitch.github.io"];
+const SPEAKERS = ["Yasmin","Hadeer","Hanan","Mariam","Rana","Sarah","Yara","Ahmed","Ali","Hassan","Karim","Mahmoud","Mohammed","Mostafa","Ramy","Shaker","Tareq","Yehia","Youssef"];
+function normalizeSpeaker(s) {
+  const t = String(s || "").trim();
+  const hit = SPEAKERS.find((x) => x.toLowerCase() === t.toLowerCase());
+  return hit || "Yasmin";
+}
 
 function corsHeaders(req) {
   const origin = req.headers.get("Origin") || "";
@@ -96,7 +102,7 @@ async function handle(req, env) {
     if (!text) return json(req, { error: "text required" }, 400);
     const speed = Math.min(1.5, Math.max(0.5, Number(body.speed) || 1));
     if (url.pathname === "/egyptian") {
-      const speaker = String(body.speaker || "Yasmin");
+      const speaker = normalizeSpeaker(body.speaker);
       const out = await queueGenerate(HOSTS.voicetut, FN_INDEX.voicetut, [text, "arz", "builtin", speaker, null, null, 32, 2.0, speed, true], token);
       return audioResponse(req, out, HOSTS.voicetut, token);
     }
